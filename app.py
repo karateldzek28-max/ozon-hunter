@@ -81,6 +81,84 @@ def row_out(r):
     p['hunter_score'] = s; p['data_coverage'] = coverage
     return p
 
+def normalize_search_product(item):
+    # API.SH clean fields may evolve; accept the common documented product keys.
+    title = item.get('title') or item.get('name') or item.get('product_name')
+    price = item.get('price') or item.get('current_price') or item.get('card_price')
+    if isinstance(price, dict):
+        price = price.get('value') or price.get('amount')
+    try:
+        price = float(str(price).replace(' ', '').replace(',', '.').replace('₽', ''))
+    except (TypeError, ValueError):
+        return None
+    if not title or price <= 0:
+        return None
+    pid = item.get('id') or item.get('sku') or item.get('product_id')
+    url = item.get('url') or item.get('link') or item.get('product_url')
+    if not url and pid:
+        url = f'https://www.ozon.ru/product/{pid}/'
+    rating = item.get('rating')
+    reviews = item.get('reviews') or item.get('review_count') or item.get('reviews_count')
+    try: rating = float(rating) if rating is not None else None
+    except (TypeError, ValueError): rating = None
+    try: reviews = int(reviews) if reviews is not None else None
+    except (TypeError, ValueError): reviews = None
+    seller = item.get('seller')
+    if isinstance(seller, dict): seller = seller.get('name')
+    images = item.get('images') or item.get('photos') or []
+    image = item.get('image') or (images[0] if images else None)
+    if isinstance(image, dict): image = image.get('url')
+    category = item.get('category') or item.get('category_name') or 'Найдено на Ozon'
+    return {'external_id': str(pid or url or title), 'name': str(title)[:500],
+            'category': str(category)[:100], 'price': price, 'rating': rating,
+            'reviews': reviews, 'seller': str(seller or '')[:250], 'url': url,
+            'image_url': image, 'source': 'ozon_live_search',
+            'checked_at': datetime.now(timezone.utc).isoformat()}
+
+@app.get('/api/search')
+def search_ozon(q: str = Query(..., min_length=2, max_length=180),
+                max_price: Optional[float] = Query(None, gt=0),
+                min_rating: float = Query(0, ge=0, le=5),
+                sort: str = 'score', limit: int = Query(30, ge=1, le=50)):
+    api_key = os.getenv('API_SH_KEY', '').strip()
+    if not api_key:
+        raise HTTPException(status_code=503, detail={
+            'code': 'provider_not_configured',
+            'message': 'Источник поиска ещё не подключён. Нужен API.SH API key в переменной API_SH_KEY на сервере.'
+        })
+    import urllib.parse, urllib.request, urllib.error
+    params = {'q': q, 'sort': 'rating' if sort == 'rating' else ('price' if sort == 'price' else 'score'), 'raw': '0'}
+    if max_price is not None: params['price_max'] = str(max_price)
+    url = 'https://api.api.sh/ozon/v1/search?' + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={'x-api-key': api_key, 'Accept': 'application/json', 'User-Agent': 'OzonHunter/1.0'})
+    try:
+        with urllib.request.urlopen(req, timeout=90) as response:
+            payload = json.loads(response.read().decode('utf-8'))
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode('utf-8', 'replace')[:500]
+        if exc.code in (401, 402, 403):
+            raise HTTPException(status_code=502, detail='Поставщик данных отклонил запрос. Проверь API key и доступные кредиты.')
+        raise HTTPException(status_code=502, detail=f'Поставщик Ozon временно вернул ошибку ({exc.code}).')
+    except Exception:
+        raise HTTPException(status_code=502, detail='Не удалось связаться с поставщиком данных. Попробуй ещё раз позже.')
+    candidates = payload.get('items') or payload.get('products') or payload.get('results') or payload.get('data') or []
+    if isinstance(candidates, dict):
+        candidates = candidates.get('items') or candidates.get('products') or candidates.get('results') or []
+    found = []
+    for item in candidates if isinstance(candidates, list) else []:
+        if not isinstance(item, dict): continue
+        p = normalize_search_product(item)
+        if not p or not is_allowed_product(p['name'], p['category']): continue
+        if p['rating'] is not None and p['rating'] < min_rating: continue
+        score, coverage = calc_score({**p, 'seller_verified': False, 'median_price': None})
+        p.update({'id': p['external_id'], 'seller_verified': False, 'median_price': None,
+                  'hunter_score': score, 'data_coverage': coverage})
+        found.append(p)
+    found.sort(key=lambda x: x['price'] if sort == 'price' else (x['rating'] or 0) if sort == 'rating' else x['hunter_score'], reverse=(sort != 'price'))
+    return {'items': found[:limit], 'total': len(found), 'query': q,
+            'source': 'API.SH / Ozon public search', 'fetched_at': payload.get('fetched_at'),
+            'cached': payload.get('cached'), 'credits_used': payload.get('credits_used')}
+
 @app.get('/api/health')
 def health():
     return {'ok': True, 'service': 'ozon-hunter-api', 'version': '1.0.0'}
