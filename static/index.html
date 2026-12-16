@@ -33,15 +33,62 @@ select,.field{background:#fff;border:1px solid #dce4ef;color:#334155;border-radi
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.wrap{padding-left:15px;padding-right:15px}.top{height:62px}.hero{padding:30px 0 17px;gap:18px}h1{letter-spacing:-1.8px}.sub{font-size:14px}.hero-card{padding:17px}.grid{grid-template-columns:1fr;gap:11px}.product{padding:13px}.art{height:118px}.prod-name{font-size:14px;min-height:0}.prod-desc{font-size:11px}.price{font-size:21px}.rating{font-size:11px}.why{font-size:11px;min-height:0}.actions{gap:8px}.go{padding:10px 12px;font-size:11px}.details{padding:9px 12px;font-size:11px}.tag{font-size:9px}.section-head h2{font-size:19px}.toolbar{gap:7px}.search{min-width:100%;flex-basis:100%}.toolbar select{flex:1;min-width:0}.panel{padding:15px}.steps{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.span2{grid-column:auto}}
 
+
+/* Focused storefront: search first, large product cards */
+.topright{display:none!important}
+.hero{grid-template-columns:1fr;padding:42px 0 24px}
+.hero-card{display:none!important}
+.hero>div{max-width:850px}
+.categories,.panel,.how{display:none!important}
+.toolbar select{display:none!important}
+.heart,.details{display:none!important}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.product{padding:22px;border-radius:20px;display:flex;flex-direction:column;min-height:100%}
+.prod-top{margin-bottom:14px}
+.art{height:245px;border-radius:15px;margin-bottom:17px}
+.prod-name{font-size:19px;line-height:1.4;min-height:0;margin-bottom:3px}
+.prod-desc{font-size:13px;min-height:0}
+.rating{font-size:13px;margin:14px 0}
+.price-row{margin:14px 0 10px}
+.price{font-size:29px}
+.price small{display:block;font-size:11px;margin-top:3px}
+.value{font-size:12px}
+.why{font-size:13px;min-height:40px;line-height:1.5}
+.actions{margin-top:auto;padding-top:16px}
+.go{display:block;padding:13px 16px;font-size:14px;border-radius:11px}
+.section-head{margin-top:30px}
+.section-head h2{font-size:25px}
+.search input{min-height:52px;font-size:15px}
+#searchBtn{min-height:52px;padding:0 24px;font-size:14px;border-radius:11px}
+@media(max-width:700px){
+ .wrap{padding-left:16px;padding-right:16px}
+ .hero{padding:30px 0 18px}
+ h1{font-size:clamp(36px,10vw,50px)}
+ .grid{grid-template-columns:1fr;gap:16px}
+ .product{padding:17px;border-radius:17px}
+ .art{height:220px}
+ .prod-name{font-size:18px}
+ .prod-desc{font-size:12px}
+ .rating{font-size:12px}
+ .price{font-size:27px}
+ .why{font-size:12px;min-height:0}
+ .go{font-size:14px;padding:13px}
+ .toolbar{display:flex;flex-wrap:nowrap;gap:8px}
+ .search{min-width:0;flex:1}
+ .search input{padding-left:36px;font-size:13px}
+ #searchBtn{padding:0 13px;font-size:12px;white-space:nowrap}
+ .section-head h2{font-size:21px}
+}
+
 </style></head>
 <body>
-<header class="top wrap"><div class="brand"><div class="logo">H</div><span>OZON <span>HUNTER</span></span></div><div class="topright"><span>Умный отбор находок</span><span class="pill">BETA · DATA IMPORT</span><span id="favCount">♡ 0</span></div></header>
+<header class="top wrap"><div class="brand"><div class="logo">H</div><span>OZON <span>HUNTER</span></span></div><div class="topright"></div></header>
 <main class="wrap">
 <section class="hero"><div><div class="eyebrow"><i class="dot"></i> Меньше поиска. Больше удачных покупок.</div><h1>Находим <em>лучшее.</em><br>Отсекаем лишнее.</h1><p class="sub">Опиши, что тебе нужно. Hunter найдёт товары на Ozon, сравнит цены, рейтинги и отзывы и покажет наиболее подходящие варианты.</p></div><aside class="hero-card"><div class="eyebrow">ПРИНЦИП HUNTER</div><div class="score-big">100<span style="font-size:24px">/100</span></div><div class="score-caption">Максимум по прозрачной модели оценки. Балл не покупается рекламой.</div><div class="metric-row"><div class="metric"><strong id="productMetric">0</strong><small>товаров в каталоге</small></div><div class="metric"><strong id="favMetric">0</strong><small>в избранном</small></div></div></aside></section>
 <div class="notice" id="providerNotice"><b>Живой поиск Ozon.</b> Поиск подключён к серверному модулю. Для получения реальных результатов необходимо активировать ключ поставщика данных в настройках сервера. Цены, рейтинги и отзывы не выдумываются.</div>
 <div class="toolbar"><div class="search"><input id="q" type="search" placeholder="Например: наушники с шумоподавлением до 5000 ₽..."></div><button class="btn primary" id="searchBtn">Найти товары</button><select id="sort"><option value="score">Сначала лучшие по оценке</option><option value="price">Сначала дешевле</option><option value="rating">По рейтингу</option><option value="reviews">По числу отзывов</option></select><select id="budget"><option value="all">Любая цена</option><option value="500">До 500 ₽</option><option value="1000">До 1 000 ₽</option><option value="5000">До 5 000 ₽</option></select></div>
 <nav class="categories" id="cats"><button class="active" data-cat="Все">✦ Все категории</button><button data-cat="Электроника">⌁ Электроника</button><button data-cat="Дом">⌂ Для дома</button><button data-cat="Аксессуары">◈ Аксессуары</button><button data-cat="Спорт">↗ Спорт</button><button data-cat="Красота">✿ Красота</button><button data-cat="Канцелярия">✎ Канцелярия</button><button data-cat="Другое">＋ Другое</button></nav>
-<div class="section-head"><div><h2>Результаты Hunter</h2><p id="searchStatus">Введи запрос, чтобы найти подходящие товары на Ozon</p></div><span class="count" id="count">0 товаров</span></div><section class="grid" id="products"><div class="empty"><strong>Каталог пока пуст</strong>Добавь товары вручную или загрузи файл с данными, чтобы запустить отбор.</div></section>
+<div class="section-head"><div><h2>Результаты Hunter</h2><p id="searchStatus">Введи запрос, чтобы найти подходящие товары на Ozon</p></div><span class="count" id="count">0 товаров</span></div><section class="grid" id="products"><div class="empty"><strong>Пока ничего не найдено</strong>Введи запрос выше, и Hunter подберёт подходящие товары на Ozon.</div></section>
 <section class="panel"><h2>Пополнить каталог</h2><p>Импортируй CSV или JSON с товарами Ozon. Данные обрабатываются прямо в браузере на этом устройстве.</p><div class="import-actions"><label class="btn primary file-label">↑ Загрузить CSV / JSON<input id="fileInput" type="file" accept=".csv,.json,application/json,text/csv"></label><button class="btn" id="addBtn">＋ Добавить товар вручную</button><button class="btn" id="exportBtn">↓ Экспортировать каталог</button><button class="btn" id="clearBtn">Очистить каталог</button></div><div class="hint">CSV-колонки: name, category, price, rating, reviews, seller, url, median_price, updated_at, icon. JSON: массив объектов с такими же полями. Для прямой ссылки укажи url. Если ссылки нет, сайт сформирует поиск по названию на Ozon.</div></section>
 <section class="how"><h2>Как рассчитывается Hunter Score</h2><div class="steps"><div class="step"><div class="step-icon">40</div><strong>Оценка покупателей</strong><p>До 40 баллов за рейтинг, с плавным снижением при оценке ниже 4,8.</p></div><div class="step"><div class="step-icon">25</div><strong>Объём отзывов</strong><p>До 25 баллов. Большая выборка повышает уверенность, но не гарантирует качество.</p></div><div class="step"><div class="step-icon">20</div><strong>Цена относительно рынка</strong><p>До 20 баллов, только если импортирована медианная цена аналогов.</p></div><div class="step"><div class="step-icon">10</div><strong>Продавец</strong><p>До 10 баллов при наличии проверенной отметки надёжности продавца.</p></div><div class="step"><div class="step-icon">5</div><strong>Свежесть данных</strong><p>До 5 баллов за дату проверки в пределах последних семи дней.</p></div><div class="step"><div class="step-icon">!</div><strong>Недостающие данные</strong><p>Если параметр неизвестен, баллы за него не начисляются. Сайт показывает полноту данных.</p></div></div></section>
 </main><footer class="footer wrap"><span>© 2026 Ozon Hunter · Независимый проект-подборщик</span><span>Не является частью Ozon. Цены, наличие и характеристики проверяй на стороне продавца.</span></footer>
