@@ -80,6 +80,40 @@ select,.field{background:#fff;border:1px solid #dce4ef;color:#334155;border-radi
  .section-head h2{font-size:21px}
 }
 
+
+/* Keep useful discovery controls while keeping the storefront uncluttered */
+.topright{display:flex!important}
+.topright .pill,.topright>span:first-child{display:none!important}
+#favCount{display:inline-flex!important;align-items:center;color:#52647e;font-size:13px}
+.categories{display:flex!important}
+.toolbar select{display:block!important}
+.heart,.details{display:inline-flex!important}
+.panel,.how{display:none!important}
+@media(max-width:700px){
+ .toolbar{flex-wrap:wrap}
+ .search{min-width:100%;flex-basis:100%}
+ .toolbar select{flex:1;min-width:0}
+}
+@media(max-width:560px){
+ .toolbar{display:flex;flex-wrap:wrap}
+ .search{min-width:100%;flex-basis:100%}
+ .toolbar select{display:block;flex:1;min-width:0}
+ .categories{display:flex!important}
+ .topright{display:flex!important}
+}
+.top{position:relative;overflow:visible}
+.top:before{content:"";position:absolute;left:0;right:0;top:-1px;height:7px;pointer-events:none;background:
+ radial-gradient(circle at 5% 5px,#e34d4d 0 3px,transparent 4px),
+ radial-gradient(circle at 17% 5px,#eab84d 0 3px,transparent 4px),
+ radial-gradient(circle at 29% 5px,#36a66b 0 3px,transparent 4px),
+ radial-gradient(circle at 41% 5px,#e34d4d 0 3px,transparent 4px),
+ radial-gradient(circle at 53% 5px,#eab84d 0 3px,transparent 4px),
+ radial-gradient(circle at 65% 5px,#36a66b 0 3px,transparent 4px),
+ radial-gradient(circle at 77% 5px,#e34d4d 0 3px,transparent 4px),
+ radial-gradient(circle at 89% 5px,#eab84d 0 3px,transparent 4px)}
+.logo{position:relative}
+.logo:after{content:"🎅";position:absolute;right:-9px;top:-13px;font-size:17px;line-height:1;filter:drop-shadow(0 1px 1px #fff)}
+
 </style></head>
 <body>
 <header class="top wrap"><div class="brand"><div class="logo">H</div><span>OZON <span>HUNTER</span></span></div><div class="topright"></div></header>
