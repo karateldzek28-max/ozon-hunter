@@ -114,6 +114,58 @@ select,.field{background:#fff;border:1px solid #dce4ef;color:#334155;border-radi
 .logo{position:relative}
 .logo:after{content:"🎅";position:absolute;right:-9px;top:-13px;font-size:17px;line-height:1;filter:drop-shadow(0 1px 1px #fff)}
 
+
+/* Clean year-round storefront and fully visible product cards */
+.top:before,.logo:after{display:none!important;content:none!important}
+.topright{display:flex!important}
+.topright .pill,.topright>span:first-child{display:none!important}
+#favCount{display:inline-flex!important;align-items:center;color:#52647e;font-size:13px}
+.categories{display:flex!important}
+.toolbar select{display:block!important}
+.heart,.details{display:inline-flex!important}
+.panel,.how{display:none!important}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+.product{display:flex;flex-direction:column;min-width:0;width:100%;height:auto;min-height:100%;overflow:visible;padding:20px;border-radius:18px}
+.art{width:100%;height:clamp(190px,24vw,280px);flex:0 0 auto;overflow:hidden;border-radius:14px}
+.art img{display:block;max-width:100%;max-height:100%}
+.prod-name{font-size:18px;line-height:1.4;min-height:0;overflow-wrap:anywhere}
+.prod-desc{min-height:0;overflow-wrap:anywhere}
+.rating{flex-wrap:wrap;row-gap:4px}
+.price-row{gap:10px;align-items:center}
+.price{font-size:27px}
+.price small{display:block;font-size:11px;margin-top:3px}
+.why{min-height:0;line-height:1.5;overflow-wrap:anywhere}
+.actions{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap}
+.go{flex:1 1 180px;white-space:normal;text-align:center}
+.details{flex:0 0 auto}
+@media(max-width:700px){
+ .wrap{padding-left:16px;padding-right:16px}
+ .grid{grid-template-columns:minmax(0,1fr);gap:16px}
+ .product{padding:17px;width:100%;min-height:0}
+ .art{height:240px}
+ .prod-name{font-size:18px}
+ .prod-desc{font-size:12px}
+ .rating{font-size:12px}
+ .price{font-size:27px}
+ .toolbar{display:flex;flex-wrap:wrap;gap:8px}
+ .search{min-width:100%;flex:1 1 100%}
+ .toolbar select{display:block;flex:1 1 0;min-width:0}
+ #searchBtn{min-height:48px;padding:0 16px;white-space:nowrap}
+ .categories{display:flex!important;max-width:100%;overflow-x:auto}
+ .topright{display:flex!important}
+ .section-head{align-items:flex-start;gap:10px}
+ .section-head h2{font-size:21px}
+ .count{white-space:nowrap}
+}
+@media(max-width:380px){
+ .product{padding:14px}
+ .art{height:210px}
+ .price{font-size:24px}
+ .actions{gap:7px}
+ .go{flex-basis:100%}
+ .details{flex:1}
+}
+
 </style></head>
 <body>
 <header class="top wrap"><div class="brand"><div class="logo">H</div><span>OZON <span>HUNTER</span></span></div><div class="topright"><span id="favCount">♡ 0</span></div></header>
