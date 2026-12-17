@@ -81,22 +81,42 @@ def row_out(r):
     p['hunter_score'] = s; p['data_coverage'] = coverage
     return p
 
+def extract_sizes(item):
+    import re
+    found = set()
+    size_keys = {'size', 'sizes', 'available_sizes', 'size_name', 'size_value', 'clothing_size', 'variant', 'variants', 'options', 'characteristics', 'attributes'}
+    pattern = re.compile(r'(?<![A-ZА-Я0-9])(?:XXS|XS|S|M|L|XL|XXL|XXXL|2XL|3XL|4XL|5XL|\d{2,3})(?![A-ZА-Я0-9])', re.I)
+    def walk(value, key=''):
+        if isinstance(value, dict):
+            for k, v in value.items():
+                if str(k).casefold() in size_keys or key in size_keys: walk(v, str(k).casefold())
+        elif isinstance(value, (list, tuple)):
+            for v in value: walk(v, key)
+        elif isinstance(value, (str, int, float)) and key in size_keys:
+            found.update(pattern.findall(str(value).upper()))
+    for key in size_keys:
+        if key in item: walk(item[key], key)
+    order = {'XXS':0,'XS':1,'S':2,'M':3,'L':4,'XL':5,'XXL':6,'XXXL':7,'2XL':8,'3XL':9,'4XL':10,'5XL':11}
+    return sorted(found, key=lambda x: (0, order[x]) if x in order else (1, int(x) if x.isdigit() else 999))
+
+def query_relevant(query, product):
+    import re
+    stop = {'для','с','со','и','в','на','по','до','от','из','под','без','новый','новая','новое','купить','ozon'}
+    tokens = [x for x in re.findall(r'[a-zа-яё0-9]+', query.casefold()) if len(x) > 2 and x not in stop]
+    if not tokens: return True
+    haystack = (product.get('name', '') + ' ' + product.get('category', '')).casefold()
+    return any(token in haystack for token in tokens)
+
 def normalize_search_product(item):
-    # API.SH clean fields may evolve; accept the common documented product keys.
     title = item.get('title') or item.get('name') or item.get('product_name')
     price = item.get('price') or item.get('current_price') or item.get('card_price')
-    if isinstance(price, dict):
-        price = price.get('value') or price.get('amount')
-    try:
-        price = float(str(price).replace(' ', '').replace(',', '.').replace('₽', ''))
-    except (TypeError, ValueError):
-        return None
-    if not title or price <= 0:
-        return None
+    if isinstance(price, dict): price = price.get('value') or price.get('amount')
+    try: price = float(str(price).replace(' ', '').replace(',', '.').replace('₽', ''))
+    except (TypeError, ValueError): return None
+    if not title or price <= 0: return None
     pid = item.get('id') or item.get('sku') or item.get('product_id')
     url = item.get('url') or item.get('link') or item.get('product_url')
-    if not url and pid:
-        url = f'https://www.ozon.ru/product/{pid}/'
+    if not url and pid: url = f'https://www.ozon.ru/product/{pid}/'
     rating = item.get('rating')
     reviews = item.get('reviews') or item.get('review_count') or item.get('reviews_count')
     try: rating = float(rating) if rating is not None else None
@@ -111,15 +131,15 @@ def normalize_search_product(item):
     category = item.get('category') or item.get('category_name') or 'Найдено на Ozon'
     return {'external_id': str(pid or url or title), 'name': str(title)[:500],
             'category': str(category)[:100], 'price': price, 'rating': rating,
-            'reviews': reviews, 'seller': str(seller or '')[:250], 'url': url,
-            'image_url': image, 'source': 'ozon_live_search',
-            'checked_at': datetime.now(timezone.utc).isoformat()}
+            'reviews': reviews, 'sizes': extract_sizes(item),
+            'seller': str(seller or '')[:250], 'url': url, 'image_url': image,
+            'source': 'ozon_live_search', 'checked_at': datetime.now(timezone.utc).isoformat()}
 
 @app.get('/api/search')
 def search_ozon(q: str = Query(..., min_length=2, max_length=180),
                 max_price: Optional[float] = Query(None, gt=0),
                 min_rating: float = Query(0, ge=0, le=5),
-                sort: str = 'score', limit: int = Query(30, ge=1, le=50)):
+                sort: str = 'score', size: Optional[str] = None, limit: int = Query(30, ge=1, le=50)):
     api_key = os.getenv('API_SH_KEY', '').strip()
     if not api_key:
         raise HTTPException(status_code=503, detail={
@@ -149,14 +169,21 @@ def search_ozon(q: str = Query(..., min_length=2, max_length=180),
         if not isinstance(item, dict): continue
         p = normalize_search_product(item)
         if not p or not is_allowed_product(p['name'], p['category']): continue
-        if p['rating'] is not None and p['rating'] < min_rating: continue
+        if not query_relevant(q, p): continue
+        if p['rating'] is None or p['rating'] < min_rating: continue
+        if size and size.upper() not in p.get('sizes', []): continue
         score, coverage = calc_score({**p, 'seller_verified': False, 'median_price': None})
+        review_count = max(0, p['reviews'] or 0)
+        adjusted_rating = ((review_count / (review_count + 50)) * p['rating'] +
+                           (50 / (review_count + 50)) * 4.3)
+        quality_score = round((adjusted_rating / 5) * 80 + min(20, __import__('math').log10(review_count + 1) * 5), 2)
         p.update({'id': p['external_id'], 'seller_verified': False, 'median_price': None,
-                  'hunter_score': score, 'data_coverage': coverage})
+                  'hunter_score': score, 'quality_score': quality_score,
+                  'adjusted_rating': round(adjusted_rating, 3), 'data_coverage': coverage})
         found.append(p)
-    found.sort(key=lambda x: x['price'] if sort == 'price' else (x['rating'] or 0) if sort == 'rating' else x['hunter_score'], reverse=(sort != 'price'))
+    found.sort(key=lambda x: x['price'] if sort == 'price' else (x['rating'] or 0, x['reviews'] or 0) if sort == 'rating' else (x['quality_score'], x['rating'] or 0, x['reviews'] or 0), reverse=(sort != 'price'))
     return {'items': found[:limit], 'total': len(found), 'query': q,
-            'source': 'API.SH / Ozon public search', 'fetched_at': payload.get('fetched_at'),
+            'source': 'API.SH / Ozon search', 'fetched_at': payload.get('fetched_at'), 'size_filter': size,
             'cached': payload.get('cached'), 'credits_used': payload.get('credits_used')}
 
 @app.get('/api/health')
