@@ -172,6 +172,14 @@ select,.field{background:#fff;border:1px solid #dce4ef;color:#334155;border-radi
 <main class="wrap">
 <section class="hero"><div><div class="eyebrow"><i class="dot"></i> Меньше поиска. Больше удачных покупок.</div><h1>Находим <em>лучшее.</em><br>Отсекаем лишнее.</h1><p class="sub">Опиши, что тебе нужно. Hunter в первую очередь отберёт товары с высоким рейтингом и большим числом отзывов, а для одежды учтёт нужный размер.</p></div><aside class="hero-card"><div class="eyebrow">ПРИНЦИП HUNTER</div><div class="score-big">100<span style="font-size:24px">/100</span></div><div class="score-caption">Максимум по прозрачной модели оценки. Балл не покупается рекламой.</div><div class="metric-row"><div class="metric"><strong id="productMetric">0</strong><small>товаров в каталоге</small></div><div class="metric"><strong id="favMetric">0</strong><small>в избранном</small></div></div></aside></section>
 <div class="notice" id="providerNotice"><b>Живой поиск Ozon.</b> Поиск подключён к серверному модулю. Результаты загружаются из подключённого источника Ozon. Цены, рейтинги и отзывы не выдумываются.</div>
+<section class="discovery">
+ <div class="discovery-head"><div><span class="discovery-kicker">HUNTER DISCOVERY</span><h2>С чего начнём охоту?</h2><p>Выбери сценарий, а Hunter подберёт реальные товары по твоим условиям.</p></div><span class="discovery-spark">✦</span></div>
+ <div class="discovery-grid">
+  <button class="discovery-card discovery-blue" type="button" data-hunt="rating"><span class="discovery-symbol">★</span><span class="discovery-label">БЕЗ КОМПРОМИССОВ</span><b>Лучшие по рейтингу</b><small>Сначала товары с высокой оценкой покупателей</small><span class="discovery-action">Подобрать <i>↗</i></span></button>
+  <button class="discovery-card discovery-lilac" type="button" data-hunt="value"><span class="discovery-symbol">◈</span><span class="discovery-label">УМНАЯ ПОКУПКА</span><b>Цена и качество</b><small>Ищем баланс рейтинга, отзывов и стоимости</small><span class="discovery-action">Найти баланс <i>↗</i></span></button>
+  <button class="discovery-card discovery-mint" type="button" data-hunt="clothes"><span class="discovery-symbol">⌑</span><span class="discovery-label">ПОД ТВОЙ РАЗМЕР</span><b>Одежда и обувь</b><small>Укажи размер и отсеки неподходящие варианты</small><span class="discovery-action">Выбрать размер <i>↗</i></span></button>
+ </div>
+</section>
 <section class="hunter-search">
  <div class="search-line"><div class="search-mark">⌕</div><div class="search"><input id="q" type="search" placeholder="Например: наушники с шумоподавлением до 5000 ₽..."></div><button class="btn primary" id="searchBtn"><span>Найти лучшее</span><b>→</b></button></div>
  <div class="filter-heading"><div><span class="filter-kicker">ТОЧНАЯ НАСТРОЙКА</span><h2>Настрой поиск</h2></div><span class="filter-note">Выбери критерии, остальное сделает Hunter</span></div>
@@ -239,6 +247,14 @@ async function runSearch(){
  }finally{btn.disabled=false;btn.textContent='Найти товары'}
 }
 $('#searchBtn').addEventListener('click',runSearch);
+document.querySelectorAll('[data-hunt]').forEach(card=>card.addEventListener('click',()=>{
+ const mode=card.dataset.hunt;
+ $('#q').value=mode==='clothes'?'футболка':'беспроводные наушники';
+ $('#minRating').value=mode==='rating'?'4.8':mode==='value'?'4.5':'4.7';
+ $('#sort').value=mode==='rating'?'rating':'score';
+ $('#sizeFilter').value=mode==='clothes'?'M':'all';
+ render();runSearch();
+}));
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});
 function finite(n){return Number.isFinite(n)?n:-1}function reason(x){let p=[];if(Number.isFinite(x.rating))p.push('рейтинг '+x.rating.toFixed(1));if(Number.isFinite(x.reviews))p.push(x.reviews.toLocaleString('ru-RU')+' отзывов');if(Number.isFinite(x.median_price))p.push(x.price<x.median_price?'ниже медианной цены':'сравнение с медианой');return p.length?'Учтено: '+p.join(' · '):'Недостаточно данных для уверенной оценки. Добавь рейтинг, отзывы и дату проверки.'}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function escAttr(s){return esc(s)}function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),1900)}
@@ -277,4 +293,25 @@ render();loadServerCatalog();
 .hunter-search .categories button.active{background:#eaf3ff;border-color:#b8d5f4;color:#2169b5;box-shadow:inset 0 0 0 1px rgba(49,120,195,.05)}
 @media(max-width:900px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.hunter-search{padding:15px;margin:18px 0 25px;border-radius:19px}.search-line{grid-template-columns:38px minmax(0,1fr);gap:7px;padding:7px}.search-mark{width:36px;height:36px;font-size:28px}.search-line .search input{font-size:13px;min-height:42px;padding:5px 2px}.search-line #searchBtn{grid-column:1/3;width:100%;justify-content:center;min-height:47px}.filter-heading{margin-top:22px;align-items:start;flex-direction:column;gap:5px}.filter-heading h2{font-size:19px}.filter-grid{gap:9px}.filter-tile{padding:11px;grid-template-columns:38px minmax(0,1fr);column-gap:8px;border-radius:13px}.filter-icon{width:38px;height:38px;border-radius:11px;font-size:23px}.filter-copy b{font-size:12px}.filter-copy small{font-size:9px}.filter-tile select{font-size:11px;min-height:42px;padding-left:9px}.category-heading{margin-top:20px}.hunter-search .categories{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hunter-search .categories button{justify-content:flex-start;min-width:0;padding:0 11px;min-height:44px;font-size:11px}}
+</style><style>
+.discovery{margin:22px 0 25px;padding:22px 0 4px}
+.discovery-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:15px}
+.discovery-kicker{font-size:10px;font-weight:850;letter-spacing:1.8px;color:#4384c9}
+.discovery-head h2{margin:5px 0 4px;font-size:23px;letter-spacing:-.5px;color:#182b45}
+.discovery-head p{margin:0;color:#7a8ba1;font-size:13px}
+.discovery-spark{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#edf5ff;color:#367fca;font-size:24px}
+.discovery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.discovery-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:196px;padding:19px;border:1px solid transparent;border-radius:19px;text-align:left;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.discovery-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(37,76,125,.12)}
+.discovery-blue{background:linear-gradient(140deg,#eef6ff,#f8fbff);border-color:#dceafd}
+.discovery-lilac{background:linear-gradient(140deg,#f3f1ff,#fbfaff);border-color:#e7e2ff}
+.discovery-mint{background:linear-gradient(140deg,#eefaf7,#fbfffe);border-color:#d9f0e9}
+.discovery-symbol{width:39px;height:39px;display:grid;place-items:center;margin-bottom:15px;border-radius:12px;background:rgba(255,255,255,.82);font-size:23px;color:#397ec1}
+.discovery-lilac .discovery-symbol{color:#7768c8}.discovery-mint .discovery-symbol{color:#399b80}
+.discovery-label{font-size:9px;letter-spacing:1.25px;font-weight:850;color:#7690ad}
+.discovery-card>b{margin-top:5px;font-size:17px;color:#1c3552}
+.discovery-card>small{margin-top:5px;max-width:260px;line-height:1.45;font-size:11px;color:#70839a}
+.discovery-action{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:auto;padding-top:16px;font-size:11px;font-weight:800;color:#347bc2}
+.discovery-action i{font-style:normal;font-size:17px}
+@media(max-width:700px){.discovery{padding-top:12px}.discovery-head h2{font-size:20px}.discovery-grid{grid-template-columns:1fr;gap:9px}.discovery-card{min-height:148px;padding:15px;display:grid;grid-template-columns:42px 1fr auto;grid-template-rows:auto auto auto;column-gap:11px}.discovery-symbol{grid-row:1/4;margin:0;width:40px;height:40px}.discovery-label{grid-column:2/4}.discovery-card>b{grid-column:2/4;font-size:15px}.discovery-card>small{grid-column:2/4;max-width:none}.discovery-action{grid-column:3;grid-row:1/4;align-self:center;width:auto;padding:0 0 0 5px;white-space:nowrap;font-size:10px}.discovery-action i{margin-left:5px}}
 </style></body></html>
